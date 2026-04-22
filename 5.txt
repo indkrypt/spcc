@@ -1,0 +1,35 @@
+%{
+#include<stdio.h>
+%}
+
+%%
+int|float|char|if|else|while|for|return   { printf("%s -> Keyword\n", yytext); }
+
+[0-9]+   { printf("%s -> Number\n", yytext); }
+
+[a-zA-Z]+   { printf("%s -> Word\n", yytext); }
+
+[ \t\n]   ;
+
+.   ;
+%%
+
+int yywrap()
+{
+    return 1;
+}
+
+int main()
+{
+    printf("Enter statement:\n");
+    yylex();
+    return 0;
+}
+
+##run this 
+win_flex keyword.l or preferrable lex keyword.l
+gcc lex.yy.c -o keyword.exe
+./keyword.exe
+
+##input 
+int a = 25 while count 50 return total

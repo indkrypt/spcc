@@ -1,0 +1,52 @@
+# Implementation of Single Pass Macro Processor
+
+mnt = {}   # Macro Name Table
+mdt = []   # Macro Definition Table
+
+file = open("macro.txt", "r")
+lines = file.readlines()
+
+i = 0
+while i < len(lines):
+    line = lines[i].strip()
+
+    if line == "MACRO":
+        i += 1
+        header = lines[i].strip().split()
+        name = header[0]
+        mnt[name] = len(mdt)
+
+        i += 1
+        while lines[i].strip() != "MEND":
+            mdt.append(lines[i].strip())
+            i += 1
+        mdt.append("MEND")
+
+    else:
+        word = line.split()
+
+        if word and word[0] in mnt:
+            ptr = mnt[word[0]]
+
+            while mdt[ptr] != "MEND":
+                print(mdt[ptr])
+                ptr += 1
+        else:
+            print(line)
+
+    i += 1
+
+print("\nMNT =", mnt)
+print("MDT =", mdt)
+
+##input file content
+MACRO
+INCR
+LDA A
+ADD =1
+STA A
+MEND
+
+START
+INCR
+END

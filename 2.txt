@@ -1,0 +1,37 @@
+import re
+
+keywords = ['int', 'float', 'char', 'void', 'if', 'else', 'while', 'for', 'return']
+symbols = ['#', '<', '>', '(', ')', '{', '}', ';', ',', '.']
+operators = ['=', '==', '+', '-', '*', '/']
+
+file = open("cprogram.c", "r")
+code = file.read()
+
+tokens = re.findall(r'#|<=|>=|==|!=|".*?"|[A-Za-z_]\w*|\d+|[<>{}();,=.+\-*/]', code)
+
+for token in tokens:
+    if token in keywords:
+        print(token, "-> Keyword")
+    elif token in symbols:
+        print(token, "-> Symbol")
+    elif token in operators:
+        print(token, "-> Operator")
+    elif token.isdigit():
+        print(token, "-> Literal")
+    elif token.startswith('"'):
+        print(token, "-> String Constant")
+    else:
+        print(token, "-> Identifier")
+
+
+##input file content
+
+#include<stdio.h> 
+
+int main() 
+{ 
+
+int a=5; 
+printf("The %d is number Five",a); 
+
+}

@@ -1,0 +1,85 @@
+# Program to Implement Two Pass Assembler
+
+fp = open("PROGRAM.TXT", "r")
+program = fp.read().split("\n")
+fp.close()
+
+mot = {
+    'STOP':'00', 'ADD':'01', 'SUB':'02', 'MULT':'03',
+    'MOVER':'04', 'MOVEM':'05', 'COMP':'06',
+    'BC':'07', 'DIV':'08', 'READ':'09', 'PRINT':'10'
+}
+
+reg = {'AREG':'1', 'BREG':'2', 'CREG':'3', 'DREG':'4'}
+
+symtab = {}
+lc = 0
+
+# PASS 1 : Create Symbol Table
+for line in program:
+    word = line.split()
+
+    if len(word) == 0:
+        continue
+
+    if word[0] == "START":
+        lc = int(word[1])
+        continue
+
+    if word[0] == "END":
+        break
+
+    if word[0] not in mot:
+        symtab[word[0]] = lc
+        word = word[1:]
+
+    lc += 1
+
+print("SYMBOL TABLE")
+for k, v in symtab.items():
+    print(k, "=", v)
+
+# PASS 2 : Generate Machine Code
+print("\nMACHINE CODE")
+lc = 0
+
+for line in program:
+    word = line.split()
+
+    if len(word) == 0:
+        continue
+
+    if word[0] == "START":
+        lc = int(word[1])
+        continue
+
+    if word[0] == "END":
+        break
+
+    if word[0] not in mot:
+        word = word[1:]
+
+    if len(word) == 3:
+        print(lc, mot[word[0]], reg[word[1]], symtab[word[2]])
+
+    elif len(word) == 2:
+        print(lc, mot[word[0]], symtab[word[1]])
+
+    elif len(word) == 1:
+        print(lc, mot[word[0]])
+
+    lc += 1
+
+
+
+##input file
+START 200
+MOVER AREG FIRST
+ADD AREG SECOND
+MOVEM AREG RESULT
+PRINT RESULT
+RESULT DS 1
+FIRST DC 5
+SECOND DC 7
+END
+

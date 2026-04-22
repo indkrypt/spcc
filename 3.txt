@@ -1,0 +1,92 @@
+# Program to Find FIRST and FOLLOW from Grammar File
+
+grammar = {}
+
+fp = open("grammar.txt", "r")
+lines = fp.readlines()
+fp.close()
+
+# Read grammar from file
+for line in lines:
+    line = line.strip()
+
+    if line == "":
+        continue
+
+    left, right = line.split("->")
+    grammar[left] = right.split("/")
+
+first = {}
+follow = {}
+
+# FIRST Function
+def find_first(symbol):
+    if symbol not in grammar:
+        return {symbol}
+
+    result = set()
+
+    for rule in grammar[symbol]:
+        if rule == '#':
+            result.add('#')
+        else:
+            for ch in rule:
+                temp = find_first(ch)
+                result.update(temp - {'#'})
+
+                if '#' not in temp:
+                    break
+            else:
+                result.add('#')
+
+    return result
+
+# FOLLOW Function
+def find_follow(symbol):
+    result = set()
+
+    if symbol == list(grammar.keys())[0]:
+        result.add('$')
+
+    for head in grammar:
+        for rule in grammar[head]:
+            for i in range(len(rule)):
+                if rule[i] == symbol:
+
+                    if i + 1 < len(rule):
+                        nxt = rule[i + 1]
+                        temp = find_first(nxt)
+
+                        result.update(temp - {'#'})
+
+                        if '#' in temp and head != symbol:
+                            result.update(find_follow(head))
+
+                    else:
+                        if head != symbol:
+                            result.update(find_follow(head))
+
+    return result
+
+# Main
+for nt in grammar:
+    first[nt] = find_first(nt)
+
+for nt in grammar:
+    follow[nt] = find_follow(nt)
+
+print("FIRST Sets")
+for nt in grammar:
+    print(nt, "=", first[nt])
+
+print("\nFOLLOW Sets")
+for nt in grammar:
+    print(nt, "=", follow[nt])
+
+
+##input file 
+E->TR
+R->+TR/#
+T->FY
+Y->*FY/#
+F->(E)/i
